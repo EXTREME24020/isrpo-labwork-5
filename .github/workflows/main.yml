@@ -1,0 +1,28 @@
+name: Run unit tests # название нашего workflow файла (будет видно во вкладке Actions)
+
+on: # событие которое запускает воркфлоу
+  push: # говорим запускать при каждом пуше в репозиторий
+
+jobs: # список задач
+  test: # задача с именем test
+    name: Run tests on ${{ matrix.os }} # имя задачи в интерфейсе
+    runs-on: ${{ matrix.os }} # операционная система берется из матрицы
+
+    strategy: # план по запуску задачи
+      fail-fast: false # если одна система упала, вторую не останавливаем, едем дальше
+      matrix: # матрица конфигураций
+        os: # перечень операционных систем
+          - ubuntu-latest 
+          - windows-latest  
+
+    steps: # шаги по порядку
+      - name: Check out repository # клонируем репозиторий
+        uses: actions/checkout@v4 # action для клонирования
+
+      - name: Set up Python # ставим питон
+        uses: actions/setup-python@v5 # action для установки питона
+        with: # параметры для action
+          python-version: '3.12' # нужная версия питона (можно и другую в целом)
+
+      - name: Run unit tests # запускаем тесты
+        run: python -m unittest discover -v # ну и сама команда запуска всех тестов
